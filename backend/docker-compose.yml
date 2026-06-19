@@ -1,0 +1,370 @@
+version: '3.9'
+
+networks:
+  kirana-net:
+    driver: bridge
+
+volumes:
+  pg_data:
+  mongo_data:
+  redis_data:
+  es_data:
+  ch_data:
+  minio_data:
+  zookeeper_data:
+  kafka_data:
+
+services:
+
+  # ─────────────────────────────────────────────
+  # DATABASES
+  # ─────────────────────────────────────────────
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: kirana-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: kirana
+      POSTGRES_PASSWORD: kiranapass
+      POSTGRES_DB: kirana
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ./infra/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks: [kirana-net]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kirana"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # PgBouncer — connection pooler for PostgreSQL
+  pgbouncer:
+    image: edoburu/pgbouncer:1.22.0
+    container_name: kirana-pgbouncer
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: "postgres://kirana:kiranapass@postgres:5432/kirana"
+      POOL_MODE: transaction
+      MAX_CLIENT_CONN: 500
+      DEFAULT_POOL_SIZE: 25
+    ports:
+      - "6432:5432"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks: [kirana-net]
+
+  mongodb:
+    image: mongo:7
+    container_name: kirana-mongo
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: kirana
+      MONGO_INITDB_ROOT_PASSWORD: kiranapass
+      MONGO_INITDB_DATABASE: kirana
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+      - ./infra/mongo/init.js:/docker-entrypoint-initdb.d/init.js
+    networks: [kirana-net]
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7.2-alpine
+    container_name: kirana-redis
+    restart: unless-stopped
+    command: redis-server --requirepass kiranapass --maxmemory 512mb --maxmemory-policy allkeys-lru
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks: [kirana-net]
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "kiranapass", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  elasticsearch:
+    image: elasticsearch:8.13.0
+    container_name: kirana-elasticsearch
+    restart: unless-stopped
+    environment:
+      - discovery.type=single-node
+      - ES_JAVA_OPTS=-Xms512m -Xmx512m
+      - ELASTIC_PASSWORD=kiranapass
+      - xpack.security.enabled=true
+    ports:
+      - "9200:9200"
+    volumes:
+      - es_data:/usr/share/elasticsearch/data
+    networks: [kirana-net]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -s -u elastic:kiranapass http://localhost:9200/_cluster/health | grep -q '\"status\":\"green\"\\|\"status\":\"yellow\"'"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  clickhouse:
+    image: clickhouse/clickhouse-server:24.3-alpine
+    container_name: kirana-clickhouse
+    restart: unless-stopped
+    environment:
+      CLICKHOUSE_DB: kirana_analytics
+      CLICKHOUSE_USER: kirana
+      CLICKHOUSE_PASSWORD: kiranapass
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: 1
+    ports:
+      - "8123:8123"   # HTTP interface
+      - "9000:9000"   # Native interface
+    volumes:
+      - ch_data:/var/lib/clickhouse
+      - ./infra/clickhouse/init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks: [kirana-net]
+
+  minio:
+    image: minio/minio:latest
+    container_name: kirana-minio
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: kiranaadmin
+      MINIO_ROOT_PASSWORD: kiranapass123
+    ports:
+      - "9090:9000"   # S3 API
+      - "9001:9001"   # Console UI
+    volumes:
+      - minio_data:/data
+    networks: [kirana-net]
+
+  # ─────────────────────────────────────────────
+  # KAFKA + ZOOKEEPER
+  # ─────────────────────────────────────────────
+
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.6.0
+    container_name: kirana-zookeeper
+    restart: unless-stopped
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+    ports:
+      - "2181:2181"
+    volumes:
+      - zookeeper_data:/var/lib/zookeeper
+    networks: [kirana-net]
+
+  kafka:
+    image: confluentinc/cp-kafka:7.6.0
+    container_name: kirana-kafka
+    restart: unless-stopped
+    depends_on: [zookeeper]
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:29092,PLAINTEXT_HOST://localhost:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+      KAFKA_LOG_RETENTION_HOURS: 168
+    ports:
+      - "9092:9092"
+    volumes:
+      - kafka_data:/var/lib/kafka
+    networks: [kirana-net]
+    healthcheck:
+      test: ["CMD", "kafka-topics", "--bootstrap-server", "localhost:9092", "--list"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  kafka-ui:
+    image: provectuslabs/kafka-ui:latest
+    container_name: kirana-kafka-ui
+    restart: unless-stopped
+    depends_on: [kafka]
+    environment:
+      KAFKA_CLUSTERS_0_NAME: kirana
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:29092
+    ports:
+      - "8080:8080"
+    networks: [kirana-net]
+
+  # ─────────────────────────────────────────────
+  # MICROSERVICES
+  # ─────────────────────────────────────────────
+
+  api-gateway:
+    build: ./services/api-gateway
+    container_name: kirana-api-gateway
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - AUTH_SERVICE_URL=http://auth-service:3001
+      - USER_SERVICE_URL=http://user-service:3002
+      - STORE_SERVICE_URL=http://store-service:3003
+      - ORDER_SERVICE_URL=http://order-service:3004
+      - INVENTORY_SERVICE_URL=http://inventory-service:3005
+      - PAYMENT_SERVICE_URL=http://payment-service:3006
+      - DELIVERY_SERVICE_URL=http://delivery-service:3007
+      - NOTIFICATION_SERVICE_URL=http://notification-service:3008
+      - ANALYTICS_SERVICE_URL=http://analytics-service:3009
+      - REDIS_URL=redis://:kiranapass@redis:6379
+      - JWT_SECRET=your-super-secret-jwt-key-change-in-production
+    depends_on: [redis]
+    networks: [kirana-net]
+
+  auth-service:
+    build: ./services/auth-service
+    container_name: kirana-auth
+    restart: unless-stopped
+    ports:
+      - "3001:3001"
+    environment:
+      - NODE_ENV=production
+      - PORT=3001
+      - DB_URL=postgres://kirana:kiranapass@pgbouncer:5432/kirana
+      - REDIS_URL=redis://:kiranapass@redis:6379
+      - JWT_SECRET=your-super-secret-jwt-key-change-in-production
+      - JWT_REFRESH_SECRET=your-refresh-secret-change-in-production
+      - OTP_TTL_SECONDS=300
+      - TWILIO_SID=${TWILIO_SID}
+      - TWILIO_AUTH=${TWILIO_AUTH}
+      - TWILIO_FROM=${TWILIO_FROM}
+    depends_on: [pgbouncer, redis]
+    networks: [kirana-net]
+
+  user-service:
+    build: ./services/user-service
+    container_name: kirana-user
+    restart: unless-stopped
+    ports:
+      - "3002:3002"
+    environment:
+      - NODE_ENV=production
+      - PORT=3002
+      - DB_URL=postgres://kirana:kiranapass@pgbouncer:5432/kirana
+      - KAFKA_BROKERS=kafka:29092
+    depends_on: [pgbouncer, kafka]
+    networks: [kirana-net]
+
+  store-service:
+    build: ./services/store-service
+    container_name: kirana-store
+    restart: unless-stopped
+    ports:
+      - "3003:3003"
+    environment:
+      - NODE_ENV=production
+      - PORT=3003
+      - MONGO_URL=mongodb://kirana:kiranapass@mongodb:27017/kirana?authSource=admin
+      - REDIS_URL=redis://:kiranapass@redis:6379
+      - ES_URL=http://elastic:kiranapass@elasticsearch:9200
+      - KAFKA_BROKERS=kafka:29092
+    depends_on: [mongodb, redis, elasticsearch, kafka]
+    networks: [kirana-net]
+
+  order-service:
+    build: ./services/order-service
+    container_name: kirana-order
+    restart: unless-stopped
+    ports:
+      - "3004:3004"
+    environment:
+      - NODE_ENV=production
+      - PORT=3004
+      - DB_URL=postgres://kirana:kiranapass@pgbouncer:5432/kirana
+      - REDIS_URL=redis://:kiranapass@redis:6379
+      - KAFKA_BROKERS=kafka:29092
+    depends_on: [pgbouncer, redis, kafka]
+    networks: [kirana-net]
+
+  inventory-service:
+    build: ./services/inventory-service
+    container_name: kirana-inventory
+    restart: unless-stopped
+    ports:
+      - "3005:3005"
+    environment:
+      - NODE_ENV=production
+      - PORT=3005
+      - MONGO_URL=mongodb://kirana:kiranapass@mongodb:27017/kirana?authSource=admin
+      - REDIS_URL=redis://:kiranapass@redis:6379
+      - ES_URL=http://elastic:kiranapass@elasticsearch:9200
+      - KAFKA_BROKERS=kafka:29092
+    depends_on: [mongodb, redis, elasticsearch, kafka]
+    networks: [kirana-net]
+
+  payment-service:
+    build: ./services/payment-service
+    container_name: kirana-payment
+    restart: unless-stopped
+    ports:
+      - "3006:3006"
+    environment:
+      - NODE_ENV=production
+      - PORT=3006
+      - DB_URL=postgres://kirana:kiranapass@pgbouncer:5432/kirana
+      - KAFKA_BROKERS=kafka:29092
+      - RAZORPAY_KEY_ID=${RAZORPAY_KEY_ID}
+      - RAZORPAY_KEY_SECRET=${RAZORPAY_KEY_SECRET}
+    depends_on: [pgbouncer, kafka]
+    networks: [kirana-net]
+
+  delivery-service:
+    build: ./services/delivery-service
+    container_name: kirana-delivery
+    restart: unless-stopped
+    ports:
+      - "3007:3007"
+    environment:
+      - NODE_ENV=production
+      - PORT=3007
+      - DB_URL=postgres://kirana:kiranapass@pgbouncer:5432/kirana
+      - REDIS_URL=redis://:kiranapass@redis:6379
+      - KAFKA_BROKERS=kafka:29092
+    depends_on: [pgbouncer, redis, kafka]
+    networks: [kirana-net]
+
+  notification-service:
+    build: ./services/notification-service
+    container_name: kirana-notification
+    restart: unless-stopped
+    ports:
+      - "3008:3008"
+    environment:
+      - NODE_ENV=production
+      - PORT=3008
+      - REDIS_URL=redis://:kiranapass@redis:6379
+      - KAFKA_BROKERS=kafka:29092
+      - FCM_SERVER_KEY=${FCM_SERVER_KEY}
+      - TWILIO_SID=${TWILIO_SID}
+      - TWILIO_AUTH=${TWILIO_AUTH}
+    depends_on: [redis, kafka]
+    networks: [kirana-net]
+
+  analytics-service:
+    build: ./services/analytics-service
+    container_name: kirana-analytics
+    restart: unless-stopped
+    ports:
+      - "3009:3009"
+    environment:
+      - NODE_ENV=production
+      - PORT=3009
+      - CLICKHOUSE_URL=http://kirana:kiranapass@clickhouse:8123
+      - CLICKHOUSE_DB=kirana_analytics
+      - KAFKA_BROKERS=kafka:29092
+    depends_on: [clickhouse, kafka]
+    networks: [kirana-net]

@@ -1,0 +1,32 @@
+{
+  "expo": {
+    "name": "Kirana Owner",
+    "slug": "instantkirana-kirana",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#0C5D52"
+    },
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.instantkirana.kirana"
+    },
+    "android": {
+      "package": "com.instantkirana.kirana",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#0C5D52"
+      }
+    },
+    "plugins": [
+      "expo-font"
+    ],
+    "icon": "./assets/icon.png",
+    "web": {
+      "favicon": "./assets/favicon.png"
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "expo": {
+    "name": "IK Admin",
+    "slug": "instantkirana-admin",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "backgroundColor": "#0f1115"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.instantkirana.admin"
+    },
+    "android": {
+      "package": "com.instantkirana.admin",
+      "adaptiveIcon": {
+        "backgroundColor": "#0f1115"
+      }
+    }
+  }
+}

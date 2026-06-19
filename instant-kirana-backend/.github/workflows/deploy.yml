@@ -1,0 +1,27 @@
+name: Deploy to OCI
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  deploy:
+    name: SSH deploy to OCI ARM VM
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Deploy via SSH
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host:     ${{ secrets.OCI_HOST }}
+          username: ${{ secrets.OCI_USER }}
+          key:      ${{ secrets.OCI_SSH_KEY }}
+          port:     22
+          script: |
+            set -e
+            cd ~/instant-kirana-backend
+            git pull origin main
+            docker compose build --parallel
+            docker compose up -d
+            docker system prune -f --volumes
+            echo "Deploy complete: $(date)"

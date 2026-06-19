@@ -1,0 +1,18 @@
+{
+  "name": "instant-kirana-backend",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": ["packages/*", "services/*"],
+  "scripts": {
+    "dev":          "docker compose up -d postgres redis mongodb elasticsearch kafka clickhouse minio && pnpm -r dev",
+    "build":        "pnpm -r build",
+    "docker:up":    "docker compose up -d",
+    "docker:down":  "docker compose down",
+    "docker:logs":  "docker compose logs -f",
+    "docker:ps":    "docker compose ps"
+  },
+  "devDependencies": {
+    "typescript": "^5.4.5"
+  },
+  "engines": { "node": ">=20", "pnpm": ">=9" }
+}

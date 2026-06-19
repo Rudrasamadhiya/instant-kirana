@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Instant Kirana — Catalog Importer</title>
+<style>
+  :root {
+    --brand:#16a34a; --brand-dark:#15803d; --accent:#f97316;
+    --ink:#0f172a; --mid:#64748b; --line:#e2e8f0;
+    --red:#dc2626; --red-bg:#fef2f2; --red-border:#fca5a5;
+    --warn-bg:#fef3c7; --warn-border:#fcd34d; --warn-ink:#92400e;
+  }
+  * { box-sizing:border-box; margin:0; font-family:system-ui,-apple-system,sans-serif; }
+  body { background:#f8fafc; color:var(--ink); padding:24px; max-width:920px; margin:0 auto; }
+  h1  { font-size:22px; font-weight:900; }
+  h2  { font-size:15px; font-weight:800; margin-bottom:8px; }
+  .sub { color:var(--mid); font-size:13px; margin:6px 0 20px; line-height:1.5; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:16px; padding:18px; margin-bottom:16px; }
+  label { display:block; font-size:11px; font-weight:800; color:var(--mid);
+          text-transform:uppercase; letter-spacing:.5px; margin:10px 0 4px; }
+  input[type=text], input[type=password], select {
+    width:100%; padding:10px 12px; border:1.5px solid var(--line); border-radius:10px; font-size:14px; }
+  input[type=file] { width:100%; padding:8px; border:1.5px dashed var(--line); border-radius:10px; background:#fff; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; }
+  .row > * { flex:1; min-width:200px; }
+  button { background:var(--brand); color:#fff; font-weight:900; border:0; border-radius:12px;
+           padding:12px 20px; font-size:14px; cursor:pointer; margin-top:12px; }
+  button.orange { background:var(--accent); }
+  button.red    { background:var(--red); }
+  button.grey   { background:#64748b; }
+  button:disabled { opacity:.45; cursor:not-allowed; }
+  .bar { height:10px; background:var(--line); border-radius:999px; overflow:hidden; margin-top:10px; }
+  .bar > div { height:100%; width:0%; background:linear-gradient(90deg,var(--brand),var(--accent)); transition:width .3s; }
+  .stat { font-weight:900; color:var(--brand-dark); }
+  .warn { background:var(--warn-bg); border:1px solid var(--warn-border); color:var(--warn-ink);
+          border-radius:10px; padding:10px 12px; font-size:12px; margin-top:10px; line-height:1.6; }
+  .danger { background:var(--red-bg); border:1px solid var(--red-border); color:var(--red);
+            border-radius:10px; padding:10px 12px; font-size:12px; margin-top:10px; line-height:1.6; }
+  #log { background:#0f172a; color:#86efac; font-family:ui-monospace,monospace; font-size:12px;
+         border-radius:12px; padding:14px; height:260px; overflow-y:auto; white-space:pre-wrap; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  @media(max-width:540px){ .grid2{ grid-template-columns:1fr; } }
+  .tag { display:inline-block; background:#f1f5f9; border-radius:6px; padding:2px 8px;
+         font-size:11px; font-weight:700; color:var(--mid); margin:2px; }
+  .nutr-preview { background:#f8fafc; border:1px solid var(--line); border-radius:10px;
+                  padding:10px; font-size:12px; color:var(--mid); margin-top:8px; line-height:1.8; }
+</style>
+</head>
+<body>
+
+<h1>🛒 Instant Kirana — Catalog Importer</h1>
+<p class="sub">
+  Import thousands of real products from saved Open Food Facts JSON files — including full
+  nutrition data, ingredients, barcodes and photos. Optionally wipe the catalog first for a
+  clean re-import.
+</p>
+
+<!-- ── 1 · Connect ───────────────────────────────────────────────────────── -->
+<div class="card">
+  <h2>1 · Connect</h2>
+  <div class="row">
+    <div>
+      <label>Product service URL</label>
+      <input type="text" id="svc" value="https://instant-kirana-product-service.vercel.app">
+    </div>
+    <div>
+      <label>Admin key</label>
+      <input type="password" id="key" placeholder="your ADMIN_KEY">
+    </div>
+  </div>
+  <button onclick="connect()">Connect &amp; show catalog stats</button>
+  <div id="stats" class="sub" style="margin:10px 0 0"></div>
+</div>
+
+<!-- ── 2 · Wipe ───────────────────────────────────────────────────────────── -->
+<div class="card">
+  <h2>2 · Clean the catalog (optional but recommended before a fresh import)</h2>
+  <p class="sub" style="margin-bottom:6px">
+    Deletes <b>every product</b> in the catalog collection so the re-import starts from zero.
+    Skip this if you only want to add / update products without removing existing ones.
+  </p>
+  <div class="danger">
+    ⚠️ <b>This is irreversible.</b> All existing catalog products will be permanently deleted.
+    Only press this if you're sure you want a clean slate.
+  </div>
+  <button class="red" onclick="wipeDB()">🗑️ Wipe entire catalog now</button>
+  <div id="wipeStatus" style="margin-top:8px;font-size:13px;"></div>
+</div>
+
+<!-- ── 3 · JSON import ────────────────────────────────────────────────────── -->
+<div class="card">
+  <h2>3 · Import from saved JSON files</h2>
+  <p class="sub" style="margin-bottom:6px">
+    Select all <code>categories-*.json</code> files produced by <b>robot-import-food.py --save-dir</b>.
+    Each file is a category snapshot with full nutrition, ingredients, barcodes and images.
+    Products are upserted — running twice never creates duplicates.
+  </p>
+
+  <label>Select JSON files (multi-select OK)</label>
+  <input type="file" id="jsonFiles" accept=".json" multiple>
+
+  <div id="filePreview" style="margin-top:10px;"></div>
+
+  <div class="row" style="margin-top:10px;">
+    <div>
+      <label>Batch size (products per API call)</label>
+      <select id="batchSize">
+        <option value="100">100 — safe / slow</option>
+        <option value="250" selected>250 — recommended</option>
+        <option value="500">500 — fast (needs big payload support)</option>
+      </select>
+    </div>
+    <div>
+      <label>Delay between batches (ms)</label>
+      <select id="batchDelay">
+        <option value="0">0 ms — fastest</option>
+        <option value="200" selected>200 ms — polite</option>
+        <option value="500">500 ms — cautious</option>
+      </select>
+    </div>
+  </div>
+
+  <button class="orange" id="jsonGoBtn" onclick="importJSON()">🚀 Import JSON files</button>
+  <div class="bar"><div id="jsonProg"></div></div>
+  <div id="jsonSummary" style="margin-top:8px;font-size:13px;"></div>
+</div>
+
+<!-- ── 4 · CSV / manual ────────────────────────────────────────────────────── -->
+<div class="card">
+  <h2>4 · Bulk CSV / manual list</h2>
+  <p class="sub" style="margin-bottom:4px">
+    Upload a CSV with columns: <b>name, brand, category, size, mrp</b> — or paste lines below.
+  </p>
+  <label>Upload CSV file</label>
+  <input type="file" id="csvFile" accept=".csv,.txt">
+  <button class="orange" onclick="importCSVFile()">📦 Import CSV file</button>
+  <label style="margin-top:16px">…or paste lines manually</label>
+  <textarea id="csv" style="width:100%;min-height:90px;padding:10px;border:1.5px solid var(--line);border-radius:10px;font-family:ui-monospace,monospace;font-size:12px;"
+    placeholder="Reynolds 045 Pen, Reynolds, Stationery, 1 pc, 5"></textarea>
+  <button onclick="importCSV()">Upload pasted list</button>
+</div>
+
+<!-- ── Log ─────────────────────────────────────────────────────────────────── -->
+<div class="card">
+  <h2>Log</h2>
+  <button class="grey" style="margin-top:0;margin-bottom:8px;padding:6px 14px;font-size:12px;"
+    onclick="$('log').textContent='Ready.'">Clear log</button>
+  <div id="log">Ready.</div>
+  <div class="bar" style="margin-top:8px;"><div id="prog"></div></div>
+</div>
+
+<script>
+// ── Helpers ──────────────────────────────────────────────────────────────────
+const $ = id => document.getElementById(id);
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
+function log(msg, colour) {
+  const el = $('log');
+  el.textContent += '\n' + msg;
+  el.scrollTop = el.scrollHeight;
+}
+
+const svc     = () => $('svc').value.replace(/\/+$/, '');
+const headers = () => ({
+  'Content-Type': 'application/json',
+  'x-admin-key':  $('key').value.trim(),
+});
+
+// ── 1 · Connect ──────────────────────────────────────────────────────────────
+async function connect() {
+  try {
+    const r = await fetch(`${svc()}/products/catalog/admin/stats`, { headers: headers() });
+    if (!r.ok) throw new Error((await r.json()).message || r.status);
+    const d = await r.json();
+    $('stats').innerHTML =
+      `✅ Connected — <span class="stat">${d.total}</span> products, ` +
+      `<span class="stat">${d.withImages}</span> with photos.`;
+    log(`Connected. ${d.total} products in catalog.`);
+  } catch (e) {
+    $('stats').innerHTML = `❌ ${e.message}`;
+    log('Connect failed: ' + e.message);
+  }
+}
+
+// ── 2 · Wipe ─────────────────────────────────────────────────────────────────
+async function wipeDB() {
+  if (!$('key').value.trim()) return alert('Enter the admin key first (step 1).');
+  const confirmed = confirm(
+    '⚠️  This will DELETE EVERY PRODUCT in the catalog.\n\n' +
+    'This cannot be undone. Are you absolutely sure?'
+  );
+  if (!confirmed) return;
+
+  const doubleCheck = prompt('Type  DELETE  (all caps) to confirm:');
+  if (doubleCheck !== 'DELETE') {
+    $('wipeStatus').textContent = '❌ Cancelled — you did not type DELETE.';
+    return;
+  }
+
+  $('wipeStatus').textContent = '⏳ Wiping…';
+  log('\n🗑️  Wiping catalog…');
+  try {
+    const r = await fetch(`${svc()}/products/catalog/admin/wipe`, {
+      method: 'DELETE', headers: headers(),
+    });
+    if (!r.ok) throw new Error((await r.json()).message || ('HTTP ' + r.status));
+    const d = await r.json();
+    const msg = `✅ Catalog wiped — ${d.deleted ?? 'all'} products removed.`;
+    $('wipeStatus').textContent = msg;
+    log(msg);
+    connect();
+  } catch (e) {
+    $('wipeStatus').textContent = '❌ Wipe failed: ' + e.message;
+    log('Wipe failed: ' + e.message);
+  }
+}
+
+// ── 3 · JSON file import ──────────────────────────────────────────────────────
+
+// Show a quick preview when files are chosen
+$('jsonFiles').addEventListener('change', function () {
+  const files = [...this.files];
+  if (!files.length) { $('filePreview').innerHTML = ''; return; }
+
+  let html = `<div style="font-size:12px;color:var(--mid);margin-top:4px;">
+    <b>${files.length} file(s) selected:</b><br>`;
+  let totalEst = 0;
+  files.forEach(f => {
+    const kb = (f.size / 1024).toFixed(0);
+    html += `<span class="tag">${f.name}</span> `;
+    totalEst += f.size;
+  });
+  html += `<br><br>Estimated total: <b>${(totalEst / 1024 / 1024).toFixed(1)} MB</b></div>`;
+  $('filePreview').innerHTML = html;
+});
+
+// Normalise a nutrition value — handles null / "" / "unknown" / non-numbers
+function parseNum(v) {
+  if (v === null || v === undefined || v === '' || v === 'unknown') return undefined;
+  const n = parseFloat(v);
+  return isNaN(n) ? undefined : Math.round(n * 100) / 100;
+}
+
+// Extract every nutrition field we care about from a product object.
+// The robot saves the raw OFF nutriments object directly; field names can
+// come with or without the _100g suffix and use both - and _ separators.
+function extractNutrition(p) {
+  const n = p.nutrition || p.nutriments || {};
+
+  // Helper: tries key, key_100g, key-100g
+  const get = (...keys) => {
+    for (const k of keys) {
+      const v = parseNum(n[k] ?? n[k + '_100g'] ?? n[k + '-100g']);
+      if (v !== undefined) return v;
+    }
+    return undefined;
+  };
+
+  const obj = {
+    calories:     get('energy-kcal', 'energy_kcal', 'energy-kcal_100g'),
+    protein:      get('proteins', 'protein'),
+    carbs:        get('carbohydrates'),
+    fat:          get('fat'),
+    fiber:        get('fiber', 'fibers'),
+    sugar:        get('sugars', 'sugar'),
+    sodium:       get('sodium'),
+    saturatedFat: get('saturated-fat', 'saturated_fat'),
+    // bonus fields the robot also captures
+    salt:         get('salt'),
+    transFat:     get('trans-fat', 'trans_fat'),
+    cholesterol:  get('cholesterol'),
+    calcium:      get('calcium'),
+    iron:         get('iron'),
+    vitaminC:     get('vitamin-c', 'vitamin_c'),
+    vitaminA:     get('vitamin-a', 'vitamin_a'),
+    potassium:    get('potassium'),
+  };
+
+  // Drop undefined keys — only include what we actually have
+  Object.keys(obj).forEach(k => { if (obj[k] === undefined) delete obj[k]; });
+  return Object.keys(obj).length ? obj : undefined;
+}
+
+// Build the final product object from a saved JSON entry
+function buildProduct(p) {
+  const name = (p.name || p.product_name || '').trim();
+  if (!name || name.length < 3) return null;
+
+  // images — robot already stored them but handle both field formats
+  const rawImgs = p.images || [];
+  const front   = p.imageUrl || p.image_front_url || rawImgs[0] || undefined;
+
+  const nutrition   = extractNutrition(p);
+  const ingredients = (p.ingredients || p.ingredients_text || '').trim().slice(0, 500) || undefined;
+  const servingSize = (p.servingSize || p.serving_size || '').trim().slice(0, 30) || undefined;
+
+  return {
+    name:        name.slice(0, 120),
+    brand:       (p.brand || p.brands || '').split(',')[0].trim().slice(0, 60),
+    category:    p.category || 'Grocery',
+    size:        (p.size || p.quantity || '').trim().slice(0, 30),
+    barcode:     p.barcode || p.code || undefined,
+    imageUrl:    front,
+    images:      rawImgs.length ? rawImgs : (front ? [front] : []),
+    ...(nutrition   && { nutrition }),
+    ...(ingredients && { ingredients }),
+    ...(servingSize && { servingSize }),
+  };
+}
+
+async function uploadBatch(items) {
+  const r = await fetch(`${svc()}/products/catalog/admin/bulk`, {
+    method: 'POST', headers: headers(), body: JSON.stringify({ items }),
+  });
+  if (!r.ok) {
+    let msg = 'HTTP ' + r.status;
+    try { msg = (await r.json()).message || msg; } catch (_) {}
+    throw new Error(msg);
+  }
+  return r.json();
+}
+
+async function importJSON() {
+  const files = [...$('jsonFiles').files];
+  if (!files.length) return alert('Select at least one JSON file first.');
+  if (!$('key').value.trim()) return alert('Enter the admin key first (step 1).');
+
+  const batchSize  = +$('batchSize').value;
+  const batchDelay = +$('batchDelay').value;
+
+  $('jsonGoBtn').disabled = true;
+  $('jsonProg').style.width = '0%';
+  $('jsonSummary').textContent = '';
+
+  let totalProducts = 0, totalImported = 0, totalUpdated = 0, totalSkipped = 0;
+  let filesDone = 0;
+
+  log(`\n▶ JSON import started — ${files.length} file(s), batch size ${batchSize}`);
+
+  for (const file of files) {
+    log(`\n📂 ${file.name}…`);
+    let parsed;
+    try {
+      const text = await file.text();
+      parsed = JSON.parse(text);
+    } catch (e) {
+      log(`  ❌ Could not parse ${file.name}: ${e.message}`);
+      filesDone++;
+      continue;
+    }
+
+    // Support both { products: [...] } wrapper and bare array
+    const rawList = Array.isArray(parsed) ? parsed
+                  : Array.isArray(parsed.products) ? parsed.products
+                  : [];
+
+    if (!rawList.length) {
+      log(`  ⚠ No products found in ${file.name}`);
+      filesDone++;
+      continue;
+    }
+
+    // Build clean product objects
+    const items = rawList.map(buildProduct).filter(Boolean);
+    const skipped = rawList.length - items.length;
+    totalSkipped += skipped;
+    totalProducts += items.length;
+
+    log(`  ${items.length} valid products (${skipped} skipped — no name)`);
+
+    // Count how many have nutrition
+    const withNutr = items.filter(i => i.nutrition).length;
+    log(`  🥗 ${withNutr} have nutrition data`);
+
+    // Upload in batches
+    for (let i = 0; i < items.length; i += batchSize) {
+      const batch = items.slice(i, i + batchSize);
+      const batchNum = Math.floor(i / batchSize) + 1;
+      const totalBatches = Math.ceil(items.length / batchSize);
+
+      try {
+        const res = await uploadBatch(batch);
+        totalImported += res.imported || 0;
+        totalUpdated  += res.updated  || 0;
+        log(`  batch ${batchNum}/${totalBatches}: +${res.imported ?? '?'} new, ${res.updated ?? '?'} updated (DB total: ${res.total ?? '?'})`);
+      } catch (e) {
+        log(`  ❌ batch ${batchNum} failed: ${e.message}`);
+      }
+
+      // Progress bar across all files
+      const globalProgress = (filesDone + (i + batch.length) / items.length) / files.length;
+      $('jsonProg').style.width = Math.round(globalProgress * 100) + '%';
+
+      if (batchDelay > 0) await wait(batchDelay);
+    }
+
+    filesDone++;
+    $('jsonProg').style.width = Math.round(filesDone / files.length * 100) + '%';
+  }
+
+  const summary = `✅ Done — ${totalImported} new, ${totalUpdated} updated, ${totalSkipped} skipped (${totalProducts} valid from ${files.length} files).`;
+  log('\n' + summary);
+  $('jsonSummary').textContent = summary;
+  $('jsonGoBtn').disabled = false;
+  $('jsonProg').style.width = '100%';
+  connect();
+}
+
+// ── 4 · CSV ───────────────────────────────────────────────────────────────────
+async function importCSVText(text, label) {
+  if (!$('key').value.trim()) return alert('Enter the admin key first.');
+  const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
+  if (!lines.length) return alert('No lines found.');
+  const items = lines.map(l => {
+    const [name, brand, category, size, mrp] = l.split(',').map(x => (x || '').trim());
+    if (!name || name.toLowerCase() === 'name') return null;
+    return { name, brand, category: category || 'Grocery', size: size || '',
+             suggestedMrp: Number(mrp) || undefined };
+  }).filter(Boolean);
+
+  log(`\n▶ ${label}: uploading ${items.length} products…`);
+  try {
+    let done = 0;
+    for (let i = 0; i < items.length; i += 400) {
+      const res = await uploadBatch(items.slice(i, i + 400));
+      done += res.imported || 0;
+      $('prog').style.width = Math.round(Math.min(i + 400, items.length) / items.length * 100) + '%';
+      log(`  batch ${Math.floor(i / 400) + 1}: +${res.imported} new (DB total: ${res.total})`);
+    }
+    log(`✅ ${label} done: ${done} new products added.`);
+    connect();
+  } catch (e) { log(`${label} failed: ${e.message}`); }
+}
+
+function importCSV() { importCSVText($('csv').value, 'Pasted CSV'); }
+
+function importCSVFile() {
+  const f = $('csvFile').files?.[0];
+  if (!f) return alert('Choose a CSV file first.');
+  const reader = new FileReader();
+  reader.onload = () => importCSVText(String(reader.result || ''), f.name);
+  reader.readAsText(f);
+}
+</script>
+</body>
+</html>

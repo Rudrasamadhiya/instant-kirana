@@ -1,0 +1,29 @@
+{
+  "expo": {
+    "name": "Instant Kirana",
+    "slug": "instantkirana-customer",
+    "version": "0.2.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "icon": "./assets/icon.png",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#0C5D52"
+    },
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.instantkirana.customer"
+    },
+    "android": {
+      "package": "com.instantkirana.customer",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#0C5D52"
+      }
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    }
+  }
+}

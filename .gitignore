@@ -1,0 +1,39 @@
+# ---- dependencies ----
+node_modules/
+**/node_modules/
+.pnpm-store/
+
+# ---- secrets / credentials (NEVER commit) ----
+.env
+.env.*
+!.env.example
+!**/.env.example
+*serviceAccount*.json
+*service-account*.json
+*-adminsdk-*.json
+google-services.json
+**/google-services.json
+*.jks
+*.keystore
+FIREBASE-ENV-VALUE.txt
+*.pem
+*.key
+
+# ---- preserved old git history (do not push) ----
+instant-kirana-backend/.git_backup_DO_NOT_PUSH/
+
+# ---- build / cache artifacts ----
+dist/
+build/
+.next/
+.expo/
+.expo-shared/
+web-build/
+coverage/
+*.tsbuildinfo
+
+# ---- logs / os ----
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db

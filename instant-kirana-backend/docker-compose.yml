@@ -1,0 +1,102 @@
+version: '3.9'
+
+services:
+  # ── Reverse Proxy ─────────────────────────
+  nginx:
+    image: nginx:1.25-alpine
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/ssl:/etc/nginx/ssl:ro
+    depends_on:
+      - auth-service
+      - store-service
+      - product-service
+      - order-service
+      - notification-service
+      - earnings-service
+      - media-service
+    restart: unless-stopped
+    networks:
+      - kirana
+
+  # ── Auth Service (:3001) ──────────────────
+  auth-service:
+    build: ./auth-service
+    expose:
+      - "3001"
+    env_file: ./auth-service/.env
+    restart: unless-stopped
+    networks:
+      - kirana
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3001/auth/me"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  # ── Store Service (:3002) ─────────────────
+  store-service:
+    build: ./store-service
+    expose:
+      - "3002"
+    env_file: ./store-service/.env
+    restart: unless-stopped
+    networks:
+      - kirana
+
+  # ── Product Service (:3003) ───────────────
+  product-service:
+    build: ./product-service
+    expose:
+      - "3003"
+    env_file: ./product-service/.env
+    restart: unless-stopped
+    networks:
+      - kirana
+
+  # ── Order Service (:3004) — Socket.io ─────
+  order-service:
+    build: ./order-service
+    expose:
+      - "3004"
+    env_file: ./order-service/.env
+    restart: unless-stopped
+    networks:
+      - kirana
+
+  # ── Notification Service (:3005) ──────────
+  notification-service:
+    build: ./notification-service
+    expose:
+      - "3005"
+    env_file: ./notification-service/.env
+    restart: unless-stopped
+    networks:
+      - kirana
+
+  # ── Earnings Service (:3006) ──────────────
+  earnings-service:
+    build: ./earnings-service
+    expose:
+      - "3006"
+    env_file: ./earnings-service/.env
+    restart: unless-stopped
+    networks:
+      - kirana
+
+  # ── Media Service (:3007) ─────────────────
+  media-service:
+    build: ./media-service
+    expose:
+      - "3007"
+    env_file: ./media-service/.env
+    restart: unless-stopped
+    networks:
+      - kirana
+
+networks:
+  kirana:
+    driver: bridge

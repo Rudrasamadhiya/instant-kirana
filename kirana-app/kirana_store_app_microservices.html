@@ -1,0 +1,676 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px;padding-bottom:12px;border-bottom:0.5px solid var(--color-border-tertiary)}
+.tab{padding:6px 13px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);font-size:12px;cursor:pointer;background:transparent;color:var(--color-text-secondary);transition:all .15s}
+.tab:hover{background:var(--color-background-secondary)}
+.tab.active{background:var(--color-background-info);color:var(--color-text-info);border-color:transparent;font-weight:500}
+.sec{display:none}.sec.active{display:block}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:14px 16px;margin-bottom:12px}
+.ct{font-size:13px;font-weight:500;color:var(--color-text-primary);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.badge{font-size:11px;padding:2px 8px;border-radius:20px;font-weight:500}
+.bi{background:var(--color-background-info);color:var(--color-text-info)}
+.bg{background:var(--color-background-success);color:var(--color-text-success)}
+.ba{background:var(--color-background-warning);color:var(--color-text-warning)}
+.br{background:var(--color-background-danger);color:var(--color-text-danger)}
+.bs{background:var(--color-background-secondary);color:var(--color-text-secondary)}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:12px}
+.met{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:12px 14px}
+.ml{font-size:12px;color:var(--color-text-secondary);margin-bottom:4px}
+.mv{font-size:16px;font-weight:500;color:var(--color-text-primary)}
+.si{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:0.5px solid var(--color-border-tertiary);font-size:12px}
+.si:last-child{border-bottom:none}
+.sl{color:var(--color-text-secondary)}
+.sv{color:var(--color-text-primary);font-weight:500;font-family:var(--font-mono);font-size:11px;text-align:right}
+.svc{border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:12px 14px;margin-bottom:10px}
+.sh{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.si2{width:30px;height:30px;border-radius:var(--border-radius-md);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:14px}
+.sn{font-size:13px;font-weight:500;color:var(--color-text-primary)}
+.sp{font-size:11px;color:var(--color-text-secondary);font-family:var(--font-mono)}
+.sd{font-size:12px;color:var(--color-text-secondary);line-height:1.5;margin-bottom:8px}
+.al{display:flex;flex-direction:column;gap:3px;margin-bottom:8px}
+.ar{display:flex;align-items:center;gap:6px;font-size:11px;font-family:var(--font-mono)}
+.m{padding:1px 5px;border-radius:3px;font-weight:500;font-size:10px;min-width:34px;text-align:center}
+.get{background:var(--color-background-success);color:var(--color-text-success)}
+.post{background:var(--color-background-info);color:var(--color-text-info)}
+.pat{background:var(--color-background-warning);color:var(--color-text-warning)}
+.del{background:var(--color-background-danger);color:var(--color-text-danger)}
+.ep{color:var(--color-text-secondary)}
+.dt{display:inline-flex;align-items:center;gap:3px;font-size:11px;padding:2px 7px;border-radius:20px;border:0.5px solid var(--color-border-secondary);color:var(--color-text-secondary);margin:2px}
+.folder{font-family:var(--font-mono);font-size:11px;line-height:1.9;color:var(--color-text-primary);background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:12px 14px;overflow-x:auto}
+.d{color:var(--color-text-info);font-weight:500}
+.f{color:var(--color-text-secondary)}
+.cm{color:var(--color-text-tertiary)}
+h3{font-size:12px;font-weight:500;color:var(--color-text-secondary);margin:14px 0 8px;text-transform:uppercase;letter-spacing:.04em}
+.mono{font-family:var(--font-mono);font-size:11px;color:var(--color-text-secondary);line-height:1.9;background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 12px;margin-top:6px}
+</style>
+
+<h2 class="sr-only">Complete microservices blueprint for the Instant Kirana store owner app — 7 services covering auth, store, products, orders, notifications, earnings, and media</h2>
+
+<div class="tabs">
+  <button class="tab active" onclick="show('overview')">Overview</button>
+  <button class="tab" onclick="show('auth')">Auth</button>
+  <button class="tab" onclick="show('store')">Store</button>
+  <button class="tab" onclick="show('products')">Products</button>
+  <button class="tab" onclick="show('orders')">Orders</button>
+  <button class="tab" onclick="show('notify')">Notifications</button>
+  <button class="tab" onclick="show('earnings')">Earnings</button>
+  <button class="tab" onclick="show('media')">Media</button>
+  <button class="tab" onclick="show('folder')">Folder</button>
+  <button class="tab" onclick="show('db')">Database</button>
+</div>
+
+<!-- OVERVIEW -->
+<div class="sec active" id="overview">
+  <div class="row">
+    <div class="met"><div class="ml">Services</div><div class="mv">7 services</div></div>
+    <div class="met"><div class="ml">Runtime</div><div class="mv">Node.js + NestJS</div></div>
+    <div class="met"><div class="ml">Entry point</div><div class="mv">Port 3000</div></div>
+    <div class="met"><div class="ml">Real-time</div><div class="mv">Socket.io</div></div>
+  </div>
+  <div class="card">
+    <div class="ct">All 7 services for the Kirana Store App</div>
+    <div class="svc"><div class="sh"><div class="si2" style="background:var(--color-background-info)"><i class="ti ti-lock" style="color:var(--color-text-info)"></i></div><div><div class="sn">1. Auth Service <span class="badge br">Build first</span></div><div class="sp">:3001 — OTP login, JWT tokens</div></div></div><div class="sd">Phone OTP via MSG91, issues JWT access + refresh tokens. Every other service validates against this.</div></div>
+    <div class="svc"><div class="sh"><div class="si2" style="background:var(--color-background-success)"><i class="ti ti-building-store" style="color:var(--color-text-success)"></i></div><div><div class="sn">2. Store Service</div><div class="sp">:3002 — Store profile, hours, status</div></div></div><div class="sd">Manages all kirana store details. Open/close toggle. Bank details. Admin approval flow.</div></div>
+    <div class="svc"><div class="sh"><div class="si2" style="background:var(--color-background-success)"><i class="ti ti-package" style="color:var(--color-text-success)"></i></div><div><div class="sn">3. Product Service</div><div class="sp">:3003 — Catalogue, stock, barcode</div></div></div><div class="sd">All products for this store. Add, edit, stock toggle, barcode scan. Syncs to search index.</div></div>
+    <div class="svc"><div class="sh"><div class="si2" style="background:var(--color-background-warning)"><i class="ti ti-receipt" style="color:var(--color-text-warning)"></i></div><div><div class="sn">4. Order Service <span class="badge br">Most complex</span></div><div class="sp">:3004 — Full order lifecycle</div></div></div><div class="sd">Receives orders, stores accept/reject, tracks packing status, marks ready for pickup.</div></div>
+    <div class="svc"><div class="sh"><div class="si2" style="background:var(--color-background-secondary)"><i class="ti ti-bell" style="color:var(--color-text-secondary)"></i></div><div><div class="sn">5. Notification Service</div><div class="sp">:3005 — FCM push + SMS alerts</div></div></div><div class="sd">Sends loud order alert sound + push notification when new order arrives. Order status updates.</div></div>
+    <div class="svc"><div class="sh"><div class="si2" style="background:var(--color-background-secondary)"><i class="ti ti-wallet" style="color:var(--color-text-secondary)"></i></div><div><div class="sn">6. Earnings Service</div><div class="sp">:3006 — Sales, payouts, reports</div></div></div><div class="sd">Today/week/month earnings. Payout history. Commission calculation. Weekly payout trigger.</div></div>
+    <div class="svc"><div class="sh"><div class="si2" style="background:var(--color-background-secondary)"><i class="ti ti-photo" style="color:var(--color-text-secondary)"></i></div><div><div class="sn">7. Media Service</div><div class="sp">:3007 — Image upload, AWS S3</div></div></div><div class="sd">Upload store photo, product images. Resize to WebP. Store in S3. Return CDN URL.</div></div>
+  </div>
+  <div class="card">
+    <div class="ct">How services talk to each other</div>
+    <div class="si"><span class="sl">Kirana app → services</span><span class="sv">REST via API Gateway :3000</span></div>
+    <div class="si"><span class="sl">Order Service → Notification</span><span class="sv">gRPC (instant, typed)</span></div>
+    <div class="si"><span class="sl">Order Service → Earnings</span><span class="sv">gRPC on delivery complete</span></div>
+    <div class="si"><span class="sl">Store/Product → Media</span><span class="sv">gRPC for image upload URL</span></div>
+    <div class="si"><span class="sl">Real-time order alerts</span><span class="sv">Socket.io (order:new event)</span></div>
+    <div class="si"><span class="sl">Auth validation</span><span class="sv">JWT guard on every request</span></div>
+  </div>
+</div>
+
+<!-- AUTH -->
+<div class="sec" id="auth">
+  <div class="card">
+    <div class="ct"><i class="ti ti-lock" style="font-size:16px"></i> Auth Service — port 3001</div>
+    <div class="sd" style="margin-bottom:10px">The kirana owner logs in with their phone number. No passwords. OTP sent via MSG91. Returns a short-lived JWT (15 min) and a refresh token (30 days) stored in Redis. Every API request hits the JWT guard which validates against this service.</div>
+    <h3>API endpoints</h3>
+    <div class="al">
+      <div class="ar"><span class="m post">POST</span><span class="ep">/auth/send-otp — send OTP to phone number</span></div>
+      <div class="ar"><span class="m post">POST</span><span class="ep">/auth/verify-otp — verify OTP, return JWT + refresh</span></div>
+      <div class="ar"><span class="m post">POST</span><span class="ep">/auth/refresh — swap refresh token for new access token</span></div>
+      <div class="ar"><span class="m post">POST</span><span class="ep">/auth/logout — invalidate refresh token in Redis</span></div>
+      <div class="ar"><span class="m get">GET</span><span class="ep">/auth/me — return current owner from JWT</span></div>
+    </div>
+    <h3>How OTP login works</h3>
+    <div class="mono">
+      1. Owner enters phone → POST /auth/send-otp<br>
+      2. Service generates 6-digit OTP<br>
+      3. Stores OTP in Redis with 10-min expiry<br>
+         Key: otp:{phone} Value: 123456<br>
+      4. Calls MSG91 API → SMS sent to owner<br>
+      5. Owner enters OTP → POST /auth/verify-otp<br>
+      6. Redis lookup → match → delete OTP<br>
+      7. Create/find owner in PostgreSQL<br>
+      8. Return: { accessToken, refreshToken, owner }
+    </div>
+    <h3>Dependencies</h3>
+    <div><span class="dt"><i class="ti ti-database"></i> PostgreSQL (owners table)</span><span class="dt"><i class="ti ti-bolt"></i> Redis (OTP + refresh tokens)</span><span class="dt"><i class="ti ti-message"></i> MSG91 SMS API</span></div>
+  </div>
+  <div class="card">
+    <div class="ct">JWT token structure</div>
+    <div class="mono">
+      accessToken payload:<br>
+      {<br>
+        sub: "owner-uuid",<br>
+        storeId: "store-uuid",<br>
+        phone: "9876543210",<br>
+        role: "store_owner",<br>
+        iat: 1700000000,<br>
+        exp: 1700000900  // 15 min<br>
+      }<br><br>
+      refreshToken: opaque UUID stored in Redis<br>
+      Key: refresh:{token} Value: owner-uuid<br>
+      TTL: 30 days
+    </div>
+  </div>
+</div>
+
+<!-- STORE -->
+<div class="sec" id="store">
+  <div class="card">
+    <div class="ct"><i class="ti ti-building-store" style="font-size:16px"></i> Store Service — port 3002</div>
+    <div class="sd" style="margin-bottom:10px">Manages everything about the kirana store itself. First-time setup wizard data is saved here. The open/close toggle updates Redis instantly so the customer app sees real-time status. Admin approval flow lives here too.</div>
+    <h3>API endpoints</h3>
+    <div class="al">
+      <div class="ar"><span class="m post">POST</span><span class="ep">/stores — register new kirana store (setup wizard)</span></div>
+      <div class="ar"><span class="m get">GET</span><span class="ep">/stores/me — get my store details</span></div>
+      <div class="ar"><span class="m pat">PATCH</span><span class="ep">/stores/me — update name, hours, address</span></div>
+      <div class="ar"><span class="m pat">PATCH</span><span class="ep">/stores/me/status — toggle open / closed</span></div>
+      <div class="ar"><span class="m pat">PATCH</span><span class="ep">/stores/me/hours — set opening + closing times</span></div>
+      <div class="ar"><span class="m pat">PATCH</span><span class="ep">/stores/me/bank — update bank / UPI details</span></div>
+      <div class="ar"><span class="m pat">PATCH</span><span class="ep">/stores/me/photo — update store photo (calls Media Service)</span></div>
+      <div class="ar"><span class="m get">GET</span><span class="ep">/stores/me/stats — today orders, today earnings summary</span></div>
+    </div>
+    <h3>Store setup wizard — data saved step by step</h3>
+    <div class="mono">
+      Step 1 → POST /stores<br>
+        { name, ownerName, phone, photo_url }<br><br>
+      Step 2 → PATCH /stores/me<br>
+        { address, city, pincode, lat, lng }<br><br>
+      Step 3 → PATCH /stores/me/hours<br>
+        { openTime: "08:00", closeTime: "22:00", days: [1,2,3,4,5,6,0] }<br><br>
+      Step 4 → PATCH /stores/me/bank<br>
+        { accountNumber, ifsc, accountName } OR { upiId }<br><br>
+      Step 5 → status set to "pending_approval"<br>
+        Admin reviews in dashboard → PATCH /admin/stores/:id/approve
+    </div>
+    <h3>Open/close toggle flow</h3>
+    <div class="mono">
+      Owner taps toggle → PATCH /stores/me/status { isOpen: true }<br>
+      Service: UPDATE stores SET is_open=true WHERE id=:storeId<br>
+      Service: Redis SET store:status:{storeId} "open" EX 86400<br>
+      Customer app: reads Redis cache → sees store as open instantly<br>
+      Socket.io: emit store:status to all connected customer sockets
+    </div>
+    <h3>Dependencies</h3>
+    <div><span class="dt"><i class="ti ti-database"></i> PostgreSQL</span><span class="dt"><i class="ti ti-bolt"></i> Redis (status cache)</span><span class="dt"><i class="ti ti-map-pin"></i> PostGIS (location)</span></div>
+  </div>
+</div>
+
+<!-- PRODUCTS -->
+<div class="sec" id="products">
+  <div class="card">
+    <div class="ct"><i class="ti ti-package" style="font-size:16px"></i> Product Service — port 3003</div>
+    <div class="sd" style="margin-bottom:10px">Every product in the kirana's catalogue lives here. Stored in MongoDB because products have flexible schemas — milk needs different fields than vegetables. Supports barcode scanning to auto-fill product details. Low stock alerts generated here.</div>
+    <h3>API endpoints</h3>
+    <div class="al">
+      <div class="ar"><span class="m get">GET</span><span class="ep">/products?storeId= — list all products for this store</span></div>
+      <div class="ar"><span class="m get">GET</span><span class="ep">/products/:id — single product detail</span></div>
+      <div class="ar"><span class="m post">POST</span><span class="ep">/products — add new product to catalogue</span></div>
+      <div class="ar"><span class="m pat">PATCH</span><span class="ep">/products/:id — update name, price, photo</span></div>
+      <div class="ar"><span class="m pat">PATCH</span><span class="ep">/products/:id/stock — update stock quantity</span></div>
+      <div class="ar"><span class="m pat">PATCH</span><span class="ep">/products/:id/toggle — mark in stock / out of stock</span></div>
+      <div class="ar"><span class="m del">DEL</span><span class="ep">/products/:id — remove product</span></div>
+      <div class="ar"><span class="m get">GET</span><span class="ep">/products/barcode/:code — lookup by barcode</span></div>
+      <div class="ar"><span class="m get">GET</span><span class="ep">/products/low-stock — items below threshold</span></div>
+      <div class="ar"><span class="m get">GET</span><span class="ep">/products/categories — list all categories used</span></div>
+    </div>
+    <h3>Product data model (MongoDB)</h3>
+    <div class="mono">
+      {<br>
+        _id: ObjectId,<br>
+        storeId: "uuid",<br>
+        name: "Amul Butter",<br>
+        nameHindi: "अमूल मक्खन",<br>
+        category: "dairy",<br>
+        price: 55,          // selling price ₹<br>
+        mrp: 60,            // MRP on packet<br>
+        unit: "100g",<br>
+        imageUrl: "https://cdn.../butter.webp",<br>
+        barcode: "8901063021965",<br>
+        inStock: true,<br>
+        stockQty: 24,<br>
+        lowStockThreshold: 5,<br>
+        createdAt: ISODate<br>
+      }
+    </div>
+    <h3>Barcode scan flow</h3>
+    <div class="mono">
+      Owner opens camera → scans barcode<br>
+      App → GET /products/barcode/8901063021965<br>
+      Service checks own DB first<br>
+      If not found → call Open Food Facts API (free)<br>
+      Return: { name, brand, category, mrp, imageUrl }<br>
+      Owner confirms + sets their price → POST /products
+    </div>
+    <h3>Dependencies</h3>
+    <div><span class="dt"><i class="ti ti-database"></i> MongoDB</span><span class="dt"><i class="ti ti-bolt"></i> Redis (product cache)</span><span class="dt"><i class="ti ti-search"></i> Elasticsearch sync</span></div>
+  </div>
+</div>
+
+<!-- ORDERS -->
+<div class="sec" id="orders">
+  <div class="card">
+    <div class="ct"><i class="ti ti-receipt" style="font-size:16px"></i> Order Service — port 3004</div>
+    <div class="sd" style="margin-bottom:10px">The most critical service. Receives orders from the customer app, pushes them to the kirana via Socket.io, manages the full lifecycle from accepted to packed to ready. 2-minute auto-reject timer if no response. Also handles unavailable items during packing.</div>
+    <h3>API endpoints (kirana-side)</h3>
+    <div class="al">
+      <div class="ar"><span class="m get">GET</span><span class="ep">/orders?status=pending — incoming orders list</span></div>
+      <div class="ar"><span class="m get">GET</span><span class="ep">/orders?status=active — orders being packed now</span></div>
+      <div class="ar"><span class="m get">GET</span><span class="ep">/orders/history — completed orders list</span></div>
+      <div class="ar"><span class="m get">GET</span><span class="ep">/orders/:id — single order detail + items</span></div>
+      <div class="ar"><span class="m pat">PATCH</span><span class="ep">/orders/:id/accept — accept incoming order</span></div>
+      <div class="ar"><span class="m pat">PATCH</span><span class="ep">/orders/:id/reject — reject with reason</span></div>
+      <div class="ar"><span class="m pat">PATCH</span><span class="ep">/orders/:id/packed — mark all items packed + ready</span></div>
+      <div class="ar"><span class="m pat">PATCH</span><span class="ep">/orders/:id/items/:itemId/unavailable — mark item OOS</span></div>
+    </div>
+    <h3>Order status lifecycle</h3>
+    <div class="mono">
+      pending<br>
+        ↓ kirana accepts (within 2 min)<br>
+      accepted<br>
+        ↓ kirana packs all items<br>
+      packing<br>
+        ↓ kirana taps "Ready for pickup"<br>
+      packed  ← delivery partner assigned here<br>
+        ↓ delivery partner picks up<br>
+      picked<br>
+        ↓ delivered to customer + OTP<br>
+      delivered<br>
+      <br>
+      Auto path if timer expires:<br>
+      pending → auto_rejected → refund triggered
+    </div>
+    <h3>Incoming order Socket.io event</h3>
+    <div class="mono">
+      Customer places order → Order created in DB<br>
+      Order Service emits to kirana room:<br>
+        socket.to(`store:${storeId}`).emit('order:new', {<br>
+          orderId, items, totalAmount,<br>
+          customerName, instructions,<br>
+          expiresAt  // 2-min deadline<br>
+        })<br>
+      Kirana app receives → loud sound + full screen alert<br>
+      Owner taps Accept → PATCH /orders/:id/accept<br>
+      Socket emits back: order:accepted → customer app updates
+    </div>
+    <h3>2-minute auto-reject timer</h3>
+    <div class="mono">
+      On order created → Bull queue job scheduled:<br>
+        queue.add('auto-reject', { orderId }, { delay: 120000 })<br>
+      If kirana accepts before 2 min → job cancelled<br>
+      If timer fires → order auto-rejected<br>
+        → refund triggered via Payment Service<br>
+        → customer notified<br>
+        → try next nearest open store (if available)
+    </div>
+    <h3>Dependencies</h3>
+    <div><span class="dt"><i class="ti ti-database"></i> PostgreSQL</span><span class="dt"><i class="ti ti-bolt"></i> Redis (timer + cache)</span><span class="dt"><i class="ti ti-wave-sine"></i> Bull queue</span><span class="dt"><i class="ti ti-brand-socket-io"></i> Socket.io</span></div>
+  </div>
+</div>
+
+<!-- NOTIFICATIONS -->
+<div class="sec" id="notify">
+  <div class="card">
+    <div class="ct"><i class="ti ti-bell" style="font-size:16px"></i> Notification Service — port 3005</div>
+    <div class="sd" style="margin-bottom:10px">Sends all notifications to the kirana owner. Most critical: the loud incoming order alert. Uses Firebase FCM for push (even when app is closed) and MSG91 for SMS backup. Notification failures must never block order processing — always called asynchronously.</div>
+    <h3>API endpoints</h3>
+    <div class="al">
+      <div class="ar"><span class="m post">POST</span><span class="ep">/notifications/fcm-token — register device FCM token</span></div>
+      <div class="ar"><span class="m get">GET</span><span class="ep">/notifications — list recent notifications</span></div>
+      <div class="ar"><span class="m pat">PATCH</span><span class="ep">/notifications/:id/read — mark as read</span></div>
+      <div class="ar"><span class="m post">POST</span><span class="ep">/notifications/test — send test notification (dev only)</span></div>
+    </div>
+    <h3>All notification types sent to kirana owner</h3>
+    <div class="mono">
+      order_new:<br>
+        FCM: HIGH priority, plays sound even if silent<br>
+        Title: "नया ऑर्डर आया! ₹{amount}"<br>
+        Body: "{itemCount} items — {customerArea}"<br>
+        Data: { orderId, action: "open_order" }<br>
+      <br>
+      payout_sent:<br>
+        FCM + SMS<br>
+        "₹{amount} आपके खाते में भेजे गए"<br>
+      <br>
+      low_stock:<br>
+        FCM daily digest at 9 AM<br>
+        "{productName} का स्टॉक कम है"<br>
+      <br>
+      store_approved:<br>
+        FCM + SMS<br>
+        "आपकी दुकान approve हो गई!"<br>
+      <br>
+      order_cancelled:<br>
+        FCM<br>
+        "ऑर्डर #{id} cancel हो गया"
+    </div>
+    <h3>FCM high priority config (critical for kirana alert)</h3>
+    <div class="mono">
+      {<br>
+        notification: { title, body },<br>
+        android: {<br>
+          priority: "high",<br>
+          notification: {<br>
+            sound: "order_alert",   // custom loud sound<br>
+            channelId: "orders",    // must be created in app<br>
+            priority: "max",<br>
+            visibility: "public"    // shows on lock screen<br>
+          }<br>
+        },<br>
+        data: { orderId, type: "order_new" }<br>
+      }
+    </div>
+    <h3>Dependencies</h3>
+    <div><span class="dt"><i class="ti ti-brand-firebase"></i> Firebase Admin SDK</span><span class="dt"><i class="ti ti-message"></i> MSG91 SMS</span><span class="dt"><i class="ti ti-database"></i> PostgreSQL (token + log)</span></div>
+  </div>
+</div>
+
+<!-- EARNINGS -->
+<div class="sec" id="earnings">
+  <div class="card">
+    <div class="ct"><i class="ti ti-wallet" style="font-size:16px"></i> Earnings Service — port 3006</div>
+    <div class="sd" style="margin-bottom:10px">Tracks all earnings for the kirana store. Calculates commission (15%) on each order. Shows daily, weekly, monthly breakdowns in the earnings screen. Handles weekly Monday payouts via Razorpay Route. Every delivered order triggers an earnings record via gRPC from Order Service.</div>
+    <h3>API endpoints</h3>
+    <div class="al">
+      <div class="ar"><span class="m get">GET</span><span class="ep">/earnings/summary — today, week, month totals</span></div>
+      <div class="ar"><span class="m get">GET</span><span class="ep">/earnings/orders — list of orders with earnings per order</span></div>
+      <div class="ar"><span class="m get">GET</span><span class="ep">/earnings/payouts — payout history list</span></div>
+      <div class="ar"><span class="m get">GET</span><span class="ep">/earnings/payouts/:id — single payout detail</span></div>
+      <div class="ar"><span class="m get">GET</span><span class="ep">/earnings/pending — amount pending for next payout</span></div>
+    </div>
+    <h3>Earnings calculation per order</h3>
+    <div class="mono">
+      Order delivered → Order Service calls Earnings via gRPC<br><br>
+      orderValue = ₹350<br>
+      commissionRate = 15%<br>
+      commissionAmount = ₹52.50<br>
+      storeEarning = ₹350 - ₹52.50 = ₹297.50<br><br>
+      INSERT INTO earnings (<br>
+        storeId, orderId, orderValue,<br>
+        commission, storeEarning, status: 'pending'<br>
+      )
+    </div>
+    <h3>Weekly payout flow (every Monday 10 AM)</h3>
+    <div class="mono">
+      CRON: 0 10 * * MON<br>
+      1. SELECT SUM(storeEarning) FROM earnings<br>
+           WHERE storeId=:id AND status='pending'<br>
+           AND createdAt >= last Monday<br>
+      2. Call Razorpay Route API:<br>
+           POST /payouts { amount, account, purpose }<br>
+      3. UPDATE earnings SET status='paid', payoutId=:id<br>
+      4. INSERT INTO payouts record<br>
+      5. Notify via Notification Service: "₹X भेजे गए"<br>
+      6. SMS to owner via MSG91
+    </div>
+    <h3>Dependencies</h3>
+    <div><span class="dt"><i class="ti ti-database"></i> PostgreSQL</span><span class="dt"><i class="ti ti-credit-card"></i> Razorpay Route</span><span class="dt"><i class="ti ti-wave-sine"></i> Bull CRON</span></div>
+  </div>
+</div>
+
+<!-- MEDIA -->
+<div class="sec" id="media">
+  <div class="card">
+    <div class="ct"><i class="ti ti-photo" style="font-size:16px"></i> Media Service — port 3007</div>
+    <div class="sd" style="margin-bottom:10px">Handles all image uploads — store photos and product images. Resizes images to WebP format to reduce size (important for Tier 2/3 network speeds). Uploads to AWS S3 and returns a CloudFront CDN URL that loads fast anywhere in India.</div>
+    <h3>API endpoints</h3>
+    <div class="al">
+      <div class="ar"><span class="m post">POST</span><span class="ep">/media/upload — upload single image, get CDN URL back</span></div>
+      <div class="ar"><span class="m post">POST</span><span class="ep">/media/upload/product — upload + auto-resize for product card</span></div>
+      <div class="ar"><span class="m post">POST</span><span class="ep">/media/upload/store — upload + auto-resize for store banner</span></div>
+      <div class="ar"><span class="m del">DEL</span><span class="ep">/media/:key — delete image from S3</span></div>
+    </div>
+    <h3>Upload and resize flow</h3>
+    <div class="mono">
+      Owner selects image from camera/gallery<br>
+      App → POST /media/upload/product (multipart form)<br><br>
+      Service pipeline:<br>
+      1. Receive buffer (max 5MB)<br>
+      2. Validate: jpg/png/webp only<br>
+      3. sharp(buffer)<br>
+           .resize(800, 800, { fit: 'inside' })<br>
+           .webp({ quality: 80 })<br>
+           .toBuffer()<br>
+      4. S3 key: products/{storeId}/{uuid}.webp<br>
+      5. s3.putObject({ Key, Body, ContentType: 'image/webp' })<br>
+      6. Return: { url: "https://cdn.instantkirana.in/products/..." }<br><br>
+      App stores URL in product → shown on customer app instantly
+    </div>
+    <h3>Image size targets</h3>
+    <div class="mono">
+      Product image:  800×800px WebP ~30-50KB<br>
+      Store banner:  1200×400px WebP ~60-80KB<br>
+      Owner profile:  300×300px WebP ~15-20KB<br>
+      Original jpg:            often 3-5MB<br>
+      Saving per image:        ~98% size reduction
+    </div>
+    <h3>Dependencies</h3>
+    <div><span class="dt"><i class="ti ti-brand-aws"></i> AWS S3</span><span class="dt"><i class="ti ti-world"></i> CloudFront CDN</span><span class="dt"><i class="ti ti-photo"></i> sharp (npm)</span></div>
+  </div>
+</div>
+
+<!-- FOLDER -->
+<div class="sec" id="folder">
+  <div class="card">
+    <div class="ct">Complete folder structure — NestJS monolith with 7 modules</div>
+    <div class="folder">
+<span class="d">instantkirana-backend/</span>
+├── <span class="d">src/</span>
+│   ├── <span class="d">modules/</span>
+│   │   ├── <span class="d">auth/</span>
+│   │   │   ├── <span class="f">auth.module.ts</span>
+│   │   │   ├── <span class="f">auth.controller.ts</span>
+│   │   │   ├── <span class="f">auth.service.ts</span>       <span class="cm"># OTP + JWT logic</span>
+│   │   │   ├── <span class="f">auth.guard.ts</span>         <span class="cm"># JWT validation</span>
+│   │   │   ├── <span class="f">otp.service.ts</span>        <span class="cm"># MSG91 calls</span>
+│   │   │   └── <span class="d">dto/</span>
+│   │   │       ├── <span class="f">send-otp.dto.ts</span>
+│   │   │       └── <span class="f">verify-otp.dto.ts</span>
+│   │   │
+│   │   ├── <span class="d">store/</span>
+│   │   │   ├── <span class="f">store.module.ts</span>
+│   │   │   ├── <span class="f">store.controller.ts</span>
+│   │   │   ├── <span class="f">store.service.ts</span>
+│   │   │   ├── <span class="f">store.entity.ts</span>       <span class="cm"># TypeORM</span>
+│   │   │   └── <span class="d">dto/</span>
+│   │   │       ├── <span class="f">create-store.dto.ts</span>
+│   │   │       └── <span class="f">update-store.dto.ts</span>
+│   │   │
+│   │   ├── <span class="d">products/</span>
+│   │   │   ├── <span class="f">products.module.ts</span>
+│   │   │   ├── <span class="f">products.controller.ts</span>
+│   │   │   ├── <span class="f">products.service.ts</span>
+│   │   │   ├── <span class="f">product.schema.ts</span>     <span class="cm"># Mongoose schema</span>
+│   │   │   ├── <span class="f">barcode.service.ts</span>    <span class="cm"># Open Food Facts API</span>
+│   │   │   └── <span class="d">dto/</span>
+│   │   │       └── <span class="f">create-product.dto.ts</span>
+│   │   │
+│   │   ├── <span class="d">orders/</span>
+│   │   │   ├── <span class="f">orders.module.ts</span>
+│   │   │   ├── <span class="f">orders.controller.ts</span>
+│   │   │   ├── <span class="f">orders.service.ts</span>     <span class="cm"># ⭐ core logic</span>
+│   │   │   ├── <span class="f">orders.gateway.ts</span>     <span class="cm"># Socket.io events</span>
+│   │   │   ├── <span class="f">orders.processor.ts</span>   <span class="cm"># Bull auto-reject timer</span>
+│   │   │   ├── <span class="f">order.entity.ts</span>
+│   │   │   ├── <span class="f">order-item.entity.ts</span>
+│   │   │   └── <span class="d">dto/</span>
+│   │   │       └── <span class="f">update-order.dto.ts</span>
+│   │   │
+│   │   ├── <span class="d">notifications/</span>
+│   │   │   ├── <span class="f">notifications.module.ts</span>
+│   │   │   ├── <span class="f">notifications.controller.ts</span>
+│   │   │   ├── <span class="f">notifications.service.ts</span>  <span class="cm"># FCM + SMS</span>
+│   │   │   ├── <span class="f">fcm.service.ts</span>        <span class="cm"># Firebase Admin</span>
+│   │   │   ├── <span class="f">sms.service.ts</span>        <span class="cm"># MSG91</span>
+│   │   │   └── <span class="f">device-token.entity.ts</span>
+│   │   │
+│   │   ├── <span class="d">earnings/</span>
+│   │   │   ├── <span class="f">earnings.module.ts</span>
+│   │   │   ├── <span class="f">earnings.controller.ts</span>
+│   │   │   ├── <span class="f">earnings.service.ts</span>
+│   │   │   ├── <span class="f">payout.service.ts</span>     <span class="cm"># Razorpay Route</span>
+│   │   │   ├── <span class="f">earnings.cron.ts</span>      <span class="cm"># Monday payout CRON</span>
+│   │   │   ├── <span class="f">earning.entity.ts</span>
+│   │   │   └── <span class="f">payout.entity.ts</span>
+│   │   │
+│   │   └── <span class="d">media/</span>
+│   │       ├── <span class="f">media.module.ts</span>
+│   │       ├── <span class="f">media.controller.ts</span>
+│   │       ├── <span class="f">media.service.ts</span>      <span class="cm"># sharp + S3</span>
+│   │       └── <span class="f">s3.service.ts</span>         <span class="cm"># AWS SDK wrapper</span>
+│   │
+│   ├── <span class="d">common/</span>
+│   │   ├── <span class="d">guards/</span>
+│   │   │   └── <span class="f">jwt-auth.guard.ts</span>     <span class="cm"># used on all routes</span>
+│   │   ├── <span class="d">decorators/</span>
+│   │   │   └── <span class="f">current-owner.decorator.ts</span>
+│   │   ├── <span class="d">filters/</span>
+│   │   │   └── <span class="f">http-exception.filter.ts</span>
+│   │   └── <span class="d">interceptors/</span>
+│   │       └── <span class="f">transform.interceptor.ts</span> <span class="cm"># standard response</span>
+│   │
+│   ├── <span class="d">database/</span>
+│   │   ├── <span class="d">entities/</span>             <span class="cm"># all TypeORM exports</span>
+│   │   └── <span class="d">migrations/</span>           <span class="cm"># DB migration files</span>
+│   │
+│   ├── <span class="d">config/</span>
+│   │   ├── <span class="f">database.config.ts</span>    <span class="cm"># PostgreSQL</span>
+│   │   ├── <span class="f">redis.config.ts</span>
+│   │   ├── <span class="f">mongo.config.ts</span>       <span class="cm"># MongoDB</span>
+│   │   └── <span class="f">jwt.config.ts</span>
+│   │
+│   ├── <span class="f">app.module.ts</span>             <span class="cm"># root — imports all 7</span>
+│   └── <span class="f">main.ts</span>                   <span class="cm"># bootstrap + CORS + swagger</span>
+│
+├── <span class="f">docker-compose.yml</span>            <span class="cm"># PG + Mongo + Redis locally</span>
+├── <span class="f">.env</span>
+├── <span class="f">.env.example</span>
+├── <span class="f">Dockerfile</span>
+└── <span class="f">package.json</span>
+    </div>
+  </div>
+</div>
+
+<!-- DATABASE -->
+<div class="sec" id="db">
+  <div class="card">
+    <div class="ct">PostgreSQL tables (kirana store app)</div>
+    <div class="mono">
+owners<br>
+  id uuid PK<br>
+  phone varchar(10) UNIQUE<br>
+  name varchar<br>
+  fcm_token varchar        -- for push notifications<br>
+  language varchar(2)      -- 'hi' or 'en'<br>
+  created_at timestamp<br>
+<br>
+stores<br>
+  id uuid PK<br>
+  owner_id uuid FK owners<br>
+  name varchar<br>
+  address text<br>
+  city varchar<br>
+  pincode varchar(6)<br>
+  lat decimal, lng decimal<br>
+  location geography        -- PostGIS point<br>
+  is_open boolean DEFAULT false<br>
+  status varchar            -- pending/approved/suspended<br>
+  open_time time            -- 08:00<br>
+  close_time time           -- 22:00<br>
+  open_days int[]           -- [0,1,2,3,4,5,6]<br>
+  bank_account varchar<br>
+  bank_ifsc varchar<br>
+  upi_id varchar<br>
+  rating decimal(2,1)<br>
+  total_orders int DEFAULT 0<br>
+  created_at timestamp<br>
+<br>
+orders<br>
+  id uuid PK<br>
+  store_id uuid FK stores<br>
+  customer_id uuid<br>
+  status varchar            -- pending/accepted/packing/packed/picked/delivered/cancelled<br>
+  total_amount decimal<br>
+  payment_method varchar    -- upi/cod/card<br>
+  payment_status varchar<br>
+  delivery_address jsonb<br>
+  instructions text<br>
+  reject_reason varchar<br>
+  auto_reject_job_id varchar -- Bull job ID<br>
+  accepted_at timestamp<br>
+  packed_at timestamp<br>
+  delivered_at timestamp<br>
+  created_at timestamp<br>
+<br>
+order_items<br>
+  id uuid PK<br>
+  order_id uuid FK orders<br>
+  product_id varchar        -- MongoDB ObjectId<br>
+  name varchar<br>
+  name_hindi varchar<br>
+  price decimal<br>
+  quantity int<br>
+  unit varchar<br>
+  is_available boolean DEFAULT true<br>
+<br>
+earnings<br>
+  id uuid PK<br>
+  store_id uuid FK stores<br>
+  order_id uuid FK orders<br>
+  order_value decimal<br>
+  commission_rate decimal DEFAULT 0.15<br>
+  commission_amount decimal<br>
+  store_earning decimal<br>
+  status varchar            -- pending/paid<br>
+  payout_id uuid FK payouts<br>
+  created_at timestamp<br>
+<br>
+payouts<br>
+  id uuid PK<br>
+  store_id uuid FK stores<br>
+  amount decimal<br>
+  period_from date<br>
+  period_to date<br>
+  razorpay_payout_id varchar<br>
+  status varchar            -- processing/paid/failed<br>
+  created_at timestamp<br>
+<br>
+device_tokens<br>
+  id uuid PK<br>
+  owner_id uuid FK owners<br>
+  fcm_token varchar<br>
+  platform varchar          -- android/ios<br>
+  updated_at timestamp
+    </div>
+  </div>
+  <div class="card">
+    <div class="ct">MongoDB collection (products)</div>
+    <div class="mono">
+products collection:<br>
+  _id ObjectId<br>
+  storeId string            -- UUID of the store<br>
+  name string<br>
+  nameHindi string<br>
+  category string           -- dairy/vegetables/snacks/...<br>
+  price number              -- selling price ₹<br>
+  mrp number<br>
+  unit string               -- 500g / 1kg / 1L / piece<br>
+  imageUrl string           -- CloudFront CDN URL<br>
+  barcode string<br>
+  inStock boolean<br>
+  stockQty number<br>
+  lowStockThreshold number DEFAULT 5<br>
+  createdAt Date<br>
+  updatedAt Date<br>
+<br>
+Indexes:<br>
+  { storeId: 1 }            -- list products by store<br>
+  { storeId: 1, category: 1 } -- filter by category<br>
+  { barcode: 1 }            -- barcode lookup<br>
+  { storeId: 1, inStock: 1 } -- in-stock only query
+    </div>
+  </div>
+  <div class="card">
+    <div class="ct">Redis keys used</div>
+    <div class="mono">
+otp:{phone}                TTL 600s    -- OTP during login<br>
+refresh:{token}            TTL 30d     -- refresh token<br>
+store:status:{storeId}     TTL 24h     -- open/closed cache<br>
+store:profile:{storeId}    TTL 1h      -- store details cache<br>
+store:products:{storeId}   TTL 30m     -- product list cache<br>
+order:timer:{orderId}      TTL 120s    -- 2-min auto reject<br>
+fcm:{ownerId}              TTL 7d      -- FCM token cache
+    </div>
+  </div>
+</div>
+
+<script>
+function show(id){
+  document.querySelectorAll('.sec').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.target.classList.add('active');
+}
+</script>

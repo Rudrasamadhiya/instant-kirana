@@ -17,8 +17,6 @@ import Campaigns from './src/screens/Campaigns';
 import { setAdminKey } from './src/api/client';
 
 const Stack = createNativeStackNavigator();
-const Tabs = createBottomTabNavigator();
-
 function MainTabs({ onLogout }: { onLogout: () => void }) {
   return (
     <Tabs.Navigator
